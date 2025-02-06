@@ -1378,7 +1378,7 @@ static unsigned long timevaldiff(struct timeval *starttime,
 	return msec;
 }
 
-static void disp_aal_notify_backlight_log(int bl_1024)
+/* static void disp_aal_notify_backlight_log(int bl_1024)
 {
 	struct timeval aal_time;
 	unsigned long diff_mesc = 0;
@@ -1423,7 +1423,7 @@ static void disp_aal_notify_backlight_log(int bl_1024)
 	}
 
 	memcpy(&g_aal_log_prevtime, &aal_time, sizeof(struct timeval));
-}
+} */
 
 void disp_aal_notify_backlight_changed(int bl_1024)
 {
@@ -1432,7 +1432,7 @@ void disp_aal_notify_backlight_changed(int bl_1024)
 	unsigned int service_flags;
 
 	/* pr_debug("disp_aal_notify_backlight_changed: %d/1023", bl_1024); */
-	disp_aal_notify_backlight_log(bl_1024);
+	// disp_aal_notify_backlight_log(bl_1024);
 
 	disp_aal_exit_idle(__func__, 1);
 
