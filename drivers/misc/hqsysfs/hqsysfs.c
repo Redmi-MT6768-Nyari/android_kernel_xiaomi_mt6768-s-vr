@@ -444,11 +444,6 @@ int hq_regiser_hw_info(enum hardware_id id, char *device_name)
 				ret = -4;
 				goto err;
 			}
-			switch (id) {
-			case HWID_AUDIO:
-				audio_pa = device_name;
-				break;
-			}
 
 			switch (hw->hw_id) {
 				/*
@@ -458,9 +453,12 @@ int hq_regiser_hw_info(enum hardware_id id, char *device_name)
 						hw->hw_device_name = "Can't find Camera Vendor";
 					break;
 				*/
+			case HWID_AUDIO:
+				audio_pa = device_name;
+				break;
 			default:
 					hw->hw_device_name = device_name;
-					break;
+				break;
 			}
 
 
@@ -543,7 +541,6 @@ static const struct file_operations sdc_detect_proc_fops = {
 
 static int sdc_detect_init(void)
 {
-	int ret = -1;
 	sdc_detect_status = proc_create(SDC_DETECT_STATUS, 0644, NULL, &sdc_detect_proc_fops);
 	if (sdc_detect_status == NULL) {
 		pr_err("[%s]: create_proc_entry sdc_detect_status failed\n", __func__);

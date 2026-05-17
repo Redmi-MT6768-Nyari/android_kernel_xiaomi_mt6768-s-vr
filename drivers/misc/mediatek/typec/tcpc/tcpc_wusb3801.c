@@ -90,7 +90,7 @@ struct wusb3801_chip {
 //extern int tcpci_report_usb_port_attached(struct tcpc_device *tcpc);
 //extern int tcpci_report_usb_port_detached(struct tcpc_device *tcpc);
 #ifdef __TEST_CC_PATCH__
-uint8_t	typec_cc_orientation;
+extern uint8_t	typec_cc_orientation;
 #endif	/* __TEST_CC_PATCH__ */
 static struct i2c_client *w_client;
 /*K19A HQHW-963 K19A for sy cdp by langjunjun at 2021/7/15 start*/
@@ -394,16 +394,19 @@ void wusb3801_intr_handler_resume(void)
 static irqreturn_t wusb3801_intr_handler(int irq, void *data)
 {
 	struct wusb3801_chip *chip = data;
-	/*K19A HQHW-963 K19A for sy cdp by langjunjun at 2021/7/15 start*/
+	#ifdef CONFIG_CHARGER_BQ2589X_CHARGER
 	if (bq2589x_get_cdp_status() == true) {
 		pr_err("%s:ljj  bq2589x_get_cdp_status is true,returned!!!\n", __func__);
 		g_irq_3801_flag = true;
 		g_3801_chip = chip;
+	#else
+	if (0) {
+	#endif
 	} else {
 		__pm_wakeup_event(&chip->irq_wake_lock, WUSB3801_IRQ_WAKE_TIME);
 		kthread_queue_work(&chip->irq_worker, &chip->irq_work);
 	}
-	/*K19A HQHW-963 K19A for sy cdp by langjunjun at 2021/7/15 end*/
+
 	return IRQ_HANDLED;
 }
 

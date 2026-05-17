@@ -18,6 +18,7 @@
 #include "mmprofile_function.h"
 #include "ddp_info.h"
 #include "disp_session.h"
+
 struct DDP_MMP_Events {
 	mmp_event DDP;
 	mmp_event layerParent;
