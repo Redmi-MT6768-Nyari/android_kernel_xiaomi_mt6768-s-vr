@@ -245,11 +245,12 @@ static int slp_suspend_ops_enter(suspend_state_t state)
 		slp_wake_reason = spm_go_to_sleep_ex(
 			SPM_SUSPEND_PLAT_SLP_DP);
 		slp_dp_cnt[smp_processor_id()]++;
-	else
-#endif
+	else {
 		mtk_suspend_cond_info();
 
 		slp_wake_reason = spm_go_to_sleep_ex(0);
+	}
+#endif /* SLP_SLEEP_DPIDLE_EN */
 
 	mcdi_task_pause(false);
 
