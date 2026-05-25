@@ -161,7 +161,7 @@ static int tee_ioctl_version(struct tee_context *ctx,
 	return 0;
 }
 
-#ifndef CONFIG_TARGET_PRODUCT_SELENECOMMON
+#ifdef CONFIG_TEEI_LEGACY_SHM
 static int tee_ioctl_shm_alloc(struct tee_context *ctx,
 			       struct tee_ioctl_shm_alloc_data __user *udata)
 {
@@ -714,7 +714,7 @@ static int tee_ioctl_set_hostname(struct tee_context *ctx,
 	return 0;
 }
 
-#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
+#ifndef CONFIG_TEEI_LEGACY_SHM
 static int tee_ioctl_shm_id(struct tee_context *ctx, unsigned long uaddr)
 {
 	struct tee_device *teedev = ctx->teedev;
@@ -774,7 +774,7 @@ long tee_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 	case TEE_IOC_VERSION:
 		retVal = tee_ioctl_version(ctx, uarg);
 		break;
-#ifndef CONFIG_TARGET_PRODUCT_SELENECOMMON
+#ifdef CONFIG_TEEI_LEGACY_SHM
 	case TEE_IOC_SHM_ALLOC:
 		retVal = tee_ioctl_shm_alloc(ctx, uarg);
 		break;
@@ -827,7 +827,7 @@ long tee_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 	return retVal;
 }
 
-#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
+#ifndef CONFIG_TEEI_LEGACY_SHM
 static int tee_mmap(struct file *filp, struct vm_area_struct *vma)
 {
 	size_t size = vma->vm_end - vma->vm_start;
@@ -868,7 +868,7 @@ static const struct file_operations tee_fops = {
 #ifdef CONFIG_COMPAT
 	.compat_ioctl = tee_ioctl,
 #endif
-#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
+#ifndef CONFIG_TEEI_LEGACY_SHM
 	.mmap = tee_mmap,
 #endif
 };
