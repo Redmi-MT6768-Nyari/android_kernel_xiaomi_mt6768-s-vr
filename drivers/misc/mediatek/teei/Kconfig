@@ -161,3 +161,12 @@ config MICROTRUST_TZDRIVER_DYNAMICAL_DEBUG
 	  This framework supports DCIH and GP API test drivers.
 	  Say Y if you would like to enable the test framework.
 	  If unsure, say N.
+
+config MTK_LEGACY_TEEI_SHM
+	bool "Enable Legacy Shared Memory (SHM) Allocation for TEEI"
+	depends on MICROTRUST_TEE_SUPPORT
+	default n
+	help
+	  Say Y here if you are compiling the kernel for legacy devices
+	  If you are building for a new device with updated user-space components,
+	  say N.
