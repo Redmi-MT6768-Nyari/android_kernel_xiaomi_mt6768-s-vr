@@ -269,7 +269,7 @@ static struct device_attribute power_supply_attrs[] = {
 	POWER_SUPPLY_ATTR(input_current_now),
 	POWER_SUPPLY_ATTR(input_current_settled),
 	POWER_SUPPLY_ATTR(input_current_limit),
-#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
+	#if defined(CONFIG_CHARGER_SC8551_CHARGER)
 	POWER_SUPPLY_ATTR(sc_battery_present),
 	POWER_SUPPLY_ATTR(sc_vbus_present),
 	POWER_SUPPLY_ATTR(sc_battery_voltage),
@@ -282,7 +282,7 @@ static struct device_attribute power_supply_attrs[] = {
 	POWER_SUPPLY_ATTR(sc_alarm_status),
 	POWER_SUPPLY_ATTR(sc_fault_status),
 	POWER_SUPPLY_ATTR(sc_vbus_error_status),
-#endif
+	#endif
 	POWER_SUPPLY_ATTR(energy_full_design),
 	POWER_SUPPLY_ATTR(energy_empty_design),
 	POWER_SUPPLY_ATTR(energy_full),
