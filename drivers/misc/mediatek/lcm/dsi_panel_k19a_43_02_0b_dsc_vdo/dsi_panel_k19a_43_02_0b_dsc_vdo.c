@@ -58,8 +58,8 @@ extern int hq_selene_pcba_config;
 #  define LCM_LOGI(string, args...)  dprintf(0, "[LK/"LOG_TAG"]"string, ##args)
 #  define LCM_LOGD(string, args...)  dprintf(1, "[LK/"LOG_TAG"]"string, ##args)
 #else
-#  define LCM_LOGI(fmt, args...)  pr_err("[KERNEL/"LOG_TAG"]"fmt, ##args)
-#  define LCM_LOGD(fmt, args...)  pr_err("[KERNEL/"LOG_TAG"]"fmt, ##args)
+#  define LCM_LOGI(fmt, args...)  pr_debug("[KERNEL/"LOG_TAG"]"fmt, ##args)
+#  define LCM_LOGD(fmt, args...)  pr_debug("[KERNEL/"LOG_TAG"]"fmt, ##args)
 #endif
 
 #define LCM_ID_nt36672c 0x83
@@ -337,8 +337,6 @@ static struct LCM_setting_table init_setting_vdo[] = {
 static struct LCM_setting_table init_setting_vdo_K19L[] = {
 	{0xFF, 1, {0x10} },
         {0xFB, 1, {0x01} },
-			{0X36, 1, {0x00} },
-	{0X3B, 5, {0x03,0x14,0x36,0x04,0x04} },
 	{0XB0, 1, {0x00} },
 	{0XC0, 1, {0x03} },
 	/* Huaqin modify for HQ-126356 by caogaojie at 2021/05/07 start */
@@ -377,21 +375,13 @@ static struct LCM_setting_table init_setting_vdo_K19L[] = {
 	/* Huaqin modify for K19A-271 by caogaojie at 2021/05/13 start */
         {0X3F, 1, {0X09} },
 	/* Huaqin modify for K19A-271 by caogaojie at 2021/05/13 end */
-        {0X40, 1, {0X52} },
-        {0X43, 1, {0X10} },
-
-        {0xFF, 1, {0X25} },
-        {0XFB, 1, {0X01} },
-        {0XD6, 1, {0X80} },
-        {0XD7, 1, {0X03} },
-        {0XDA, 1, {0X03} },
-        {0XDD, 1, {0X03} },
-        {0XE0, 1, {0X03} },//EQ
+        {0X40, 1, {0X25} },
+        {0X43, 1, {0X08} },
 
         {0XFF, 1, {0X20} },
         {0XFB, 1, {0X01} },
-        {0X1F, 1, {0X0F} },
-        {0X20, 1, {0X0F} },
+        {0X1F, 1, {0XF0} },
+        {0X20, 1, {0XF0} },
         {0X21, 1, {0X01} },//MUX_driving
 
         {0XFF, 1, {0X10} },
@@ -524,7 +514,9 @@ static void lcm_dfps_int(struct LCM_DSI_PARAMS *dsi)
 	/* if mipi clock solution */
 	/* dfps_params[1].PLL_CLOCK = 380; */
 	/* dfps_params[1].data_rate = xx; */
-	dfps_params[1].vertical_frontporch = 54;
+	/* Huaqin modify for HQ-179522 by jiangyue at 2022/01/24 start */
+	dfps_params[1].vertical_frontporch = 46;
+	/* Huaqin modify for HQ-179522 by jiangyue at 2022/01/24 end */
 	dfps_params[1].vertical_frontporch_for_low_power = 2524;
 	/* Huaqin modify for HQ-124150 by caogaojie at 2021/06/07 end */
 	dsi->dfps_num = 2;
@@ -569,17 +561,19 @@ static void lcm_get_params(struct LCM_PARAMS *params)
 
 	params->dsi.PS = LCM_PACKED_PS_24BIT_RGB888;
 
+/* Huaqin modify for K19S-31 by jiangyue at 2022/01/14 start */
 	params->dsi.vertical_sync_active = 10;
 	params->dsi.vertical_backporch = 10;
-	params->dsi.vertical_frontporch = 54;
+	params->dsi.vertical_frontporch = 46;
 	//params->dsi.vertical_frontporch_for_low_power = 750;
 	params->dsi.vertical_active_line = FRAME_HEIGHT;
 
-	params->dsi.horizontal_sync_active = 22;
-	params->dsi.horizontal_backporch = 22;
-	params->dsi.horizontal_frontporch = 165;
+	params->dsi.horizontal_sync_active = 16;
+	params->dsi.horizontal_backporch = 16;
+	params->dsi.horizontal_frontporch = 148;
 	params->dsi.horizontal_active_pixel = FRAME_WIDTH;
 	params->dsi.ssc_disable = 1;
+	/* Huaqin modify for K19S-31 by jiangyue at 2022/01/14 end */
 #ifdef CONFIG_MTK_MT6382_BDG
 	params->dsi.bdg_ssc_disable = 1;
 	params->dsi.dsc_params.ver = 17;
@@ -619,11 +613,13 @@ static void lcm_get_params(struct LCM_PARAMS *params)
 #ifndef CONFIG_FPGA_EARLY_PORTING
 	/* this value must be in MTK suggested table */
 #ifdef DSC_ENABLE
+	/* Huaqin modify for K19S-31 by jiangyue at 2022/01/14 start */
     params->dsi.bdg_dsc_enable = 1;
-    params->dsi.PLL_CLOCK = 380; //with dsc
+    params->dsi.PLL_CLOCK = 360; //with dsc
+/* Huaqin modify for K19S-31 by jiangyue at 2022/01/14 end */
 #else
 	params->dsi.bdg_dsc_enable = 0;
-	params->dsi.PLL_CLOCK = 550; //without dsc
+	params->dsi.PLL_CLOCK = 574; //without dsc
 #endif
 	params->dsi.PLL_CK_CMD = 480;
 #else
@@ -633,6 +629,11 @@ static void lcm_get_params(struct LCM_PARAMS *params)
 #endif
 	params->dsi.CLK_HS_POST = 36;
 	params->dsi.clk_lp_per_line_enable = 0;
+/* Huaqin add for HQ-124138 by liunianliang at 2021/04/29 start */
+#ifdef CONFIG_MI_ERRFLAG_ESD_CHECK_ENABLE
+	params->dsi.esd_check_enable = 1;
+#endif
+/* Huaqin add for HQ-124138 by liunianliang at 2021/04/29 end */
 	//params->dsi.esd_check_enable = 1;
 	params->dsi.customization_esd_check_enable = 0;
 	/*params->dsi.lcm_esd_check_table[0].cmd = 0x0a;
