@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2018, ON Semiconductor Inc. All rights reserved.
+ * Copyright (C) 2021 XiaoMi, Inc.
  *
  * fusb303 USB TYPE-C Configuration Controller driver
  *
@@ -27,9 +28,6 @@
 #include <linux/delay.h>
 #include <linux/workqueue.h>
 #include "inc/tcpci.h"
-/*K19A HQ-134474 K19A for typec mode by langjunjun at 2021/6/1 start*/
-#include "inc/wusb3801.h"
-/*K19A HQ-134474 K19A for typec mode by langjunjun at 2021/6/1 end*/
 #ifdef HAVE_DR
 #include <linux/usb/class-dual-role.h>
 #endif /* HAVE_DR */
@@ -419,8 +417,6 @@ static int fusb303_set_mode(struct fusb303_chip *chip, u8 mode)
 {
 	struct device *cdev = &chip->client->dev;
 	int rc = 0;
-
-	dev_err(cdev, "%s: mode=0x%02x\n", __func__, mode);
 	if (mode != chip->mode) {
 		rc = i2c_smbus_write_byte_data(chip->client,
 				FUSB303_REG_PORTROLE, mode);
@@ -1812,8 +1808,9 @@ static void fusb303_attach(struct fusb303_chip *chip)
 
 	type = (status & FUSB303_ATTACH) ?
 		(rc & FUSB303_TYPE_MASK) : FUSB303_TYPE_INVALID;
-	dev_info(cdev, "%s: rc=0x%02x,status=0x%02x, status1=0x%02x, type=0x%02x\n",
-			__func__, rc,status, status1, type);
+	dev_info(cdev, "%s: status=0x%02x, status1=0x%02x, type=0x%02x\n",
+			__func__, status, status1, type);
+
 	switch (type) {
 	case FUSB303_TYPE_SRC:
 	case FUSB303_TYPE_SRC_ACC:
@@ -2285,6 +2282,7 @@ int fusb303_get_mode(struct tcpc_device *tcpc, int *typec_mode)
 	int rc;
 	u8 type;
 
+
 	rc = i2c_smbus_read_byte_data(g_client,
 			FUSB303_REG_TYPE);
 	if (rc < 0) {
@@ -2294,7 +2292,7 @@ int fusb303_get_mode(struct tcpc_device *tcpc, int *typec_mode)
 	}
 
 	type = rc & FUSB303_TYPE_MASK;
-	/*K19A HQ-134474 K19A for typec mode by langjunjun at 2021/6/1 start*/
+
 	switch (type) {
 	case FUSB303_TYPE_SRC:
 	case FUSB303_TYPE_SRC_ACC:
@@ -2311,7 +2309,6 @@ int fusb303_get_mode(struct tcpc_device *tcpc, int *typec_mode)
 		break;
 	}
 	pr_err("dhx---fusb303 get typec mode type:%d, reg:%x\n", *typec_mode, type);
-	/*K19A HQ-134474 K19A for typec mode by langjunjun at 2021/6/1 end*/
 	return 0;
 
 }
