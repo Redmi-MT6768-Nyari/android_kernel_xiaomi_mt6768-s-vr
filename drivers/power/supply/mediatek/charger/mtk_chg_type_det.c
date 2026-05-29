@@ -175,14 +175,10 @@ void reverse_charger(bool en)
 
 	primary_charger = get_charger_by_name("primary_chg");
 	pr_err("dhx---is otg : %d\n", is_otg);
-
-#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 	if (!primary_charger) {
 		pr_err("primary charger otg is null\n");
 		return;
 	}
-#endif
-
 	if (en) {
 		reverse_flage = 1;
 		charger_dev_enable_otg(primary_charger, false);
@@ -717,14 +713,10 @@ static int pd_tcp_notifier_call(struct notifier_block *pnb,
 
 	static struct charger_device *primary_charger;
 	primary_charger = get_charger_by_name("primary_chg");
-
-#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 	if (!primary_charger) {
 		pr_err("primary charger notifier is null\n");
 		return 0;
 	}
-#endif
-
 	switch (event) {
 	case TCP_NOTIFY_SINK_VBUS:
 		if (tcpm_inquire_typec_attach_state(cti->tcpc_dev) ==
