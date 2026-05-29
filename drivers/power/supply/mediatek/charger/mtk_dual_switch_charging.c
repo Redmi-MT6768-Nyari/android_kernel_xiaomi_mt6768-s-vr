@@ -21,6 +21,7 @@
 #include "mtk_dual_switch_charging.h"
 #ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 extern enum hvdcp_status hvdcp_type_tmp;
+
 extern int call_mode;
 #endif
 
@@ -360,7 +361,7 @@ dual_swchg_select_charging_current_limit(struct charger_manager *info)
 		pdata->charging_current_limit =
 				info->data.apple_2_1a_charger_current;
 #ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
-	} else if (info->chr_type == POWER_SUPPLY_TYPE_USB_HVDCP) {
+	} else if (info->chr_type == HVDCP_CHARGER) {
           pdata->input_current_limit = 2000000;
           pdata->charging_current_limit = 6000000;
           pr_err("POWER_SUPPLY_TYPE_USB_HVDCP set icl\n");
@@ -477,7 +478,7 @@ dual_swchg_select_charging_current_limit(struct charger_manager *info)
 	}
 
 #ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
-	if (call_mode >= 0) {
+if (call_mode >= 0) {
 		if (pdata->charging_current_limit >= (call_mode*1000)) {
 			pdata->charging_current_limit = (call_mode*1000);
 			pr_err("call mode is %d\n", call_mode*1000);
@@ -953,64 +954,9 @@ int mtk_dual_switch_chr_err(struct charger_manager *info)
 	return 0;
 }
 
-#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
-static int change_recharge_status(struct charger_manager *info)
-{
-	bool recharge_flag = false;
-	unsigned int battery_uisoc = 0;
-	long int battery_volt = 0;
-	int battery_health = 0;
-	int ret;
-	int recharger_uisoc_limit;
-	struct power_supply *psy;
-	union power_supply_propval val;
-
-	recharger_uisoc_limit = 99;
-	psy = power_supply_get_by_name("battery");
-	if (!psy) {
-		pr_err("%s : power_supply_get_by_name error!\n", __func__);
-	}
-
-	ret = power_supply_get_property(psy, POWER_SUPPLY_PROP_HEALTH, &val);
-	if (ret) {
-		pr_err("%s : power_supply_get_property error!\n", __func__);
-	}
-	battery_health = val.intval;
-
-	ret = power_supply_get_property(psy, POWER_SUPPLY_PROP_VOLTAGE_NOW, &val);
-	if (ret) {
-		pr_err("%s : power_supply_get_property error!\n", __func__);
-	}
-	battery_volt = val.intval;
-
-	ret = power_supply_get_property(psy, POWER_SUPPLY_PROP_CAPACITY, &val);
-	if (ret) {
-		pr_err("%s : power_supply_get_property error!\n", __func__);
-	}
-	battery_uisoc = val.intval;
-
-	pr_err("%s : battery_health = %d, battery_volt = %d, battery_uisoc = %d, recharger_uisoc_limit = %d\n", __func__,
-						battery_health, battery_volt, battery_uisoc, recharger_uisoc_limit);
-
-	if (battery_health  == POWER_SUPPLY_HEALTH_OVERHEAT) {
-			chr_err("over heat , battery recharging!\n");
-			recharge_flag = true;
-	} else {
-		if (battery_uisoc < recharger_uisoc_limit) {
-			chr_err("not over heat , battery recharging!\n");
-			recharge_flag = true;
-		}
-	}
-	return recharge_flag;
-}
-#endif
-
 int mtk_dual_switch_chr_full(struct charger_manager *info)
 {
 	bool chg_done = false;
-#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
-	bool recharge_flag = false;
-#endif
 	struct dual_switch_charging_alg_data *swchgalg = info->algorithm_data;
 
 	/* turn off LED */
@@ -1022,12 +968,8 @@ int mtk_dual_switch_chr_full(struct charger_manager *info)
 	swchg_select_cv(info);
 	info->polling_interval = CHARGING_FULL_INTERVAL;
 	charger_dev_is_charging_done(info->chg1_dev, &chg_done);
-#ifndef CONFIG_TARGET_PRODUCT_SELENECOMMON
+
 	if (!chg_done) {
-#else
-	recharge_flag = change_recharge_status(info);
-	if (!chg_done && recharge_flag) {
-#endif
 		swchgalg->state = CHR_CC;
 		charger_dev_do_event(info->chg1_dev, EVENT_RECHARGE, 0);
 		mtk_pe20_set_to_check_chr_type(info, true);
@@ -1198,15 +1140,12 @@ int mtk_dual_switch_charging_init(struct charger_manager *info)
 	if (info->chg1_dev)
 		chr_info("Found primary charger [%s]\n",
 			info->chg1_dev->props.alias_name);
-	else
-#ifndef CONFIG_TARGET_PRODUCT_SELENECOMMON
-		chr_err("*** Error: can't find primary charger ***\n");
-#else
-		msleep(300);
+	else {
+				msleep(300);
 		info->chg1_dev = get_charger_by_name("primary_chg");
 		if (info->chg1_dev == NULL)
 			chr_err("*** Error: can't find primary charger, chg1_dev == NULL ***\n");
-#endif
+	}
 
 	info->chg2_dev = get_charger_by_name("secondary_chg");
 	if (info->chg2_dev)

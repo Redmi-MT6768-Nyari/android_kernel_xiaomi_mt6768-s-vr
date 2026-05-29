@@ -83,8 +83,11 @@ static struct charger_manager *pinfo;
 static struct list_head consumer_head = LIST_HEAD_INIT(consumer_head);
 #ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 extern int hq_selene_pcba_config;
+#if defined(CONFIG_CONFIG_TOUCHSCREEN_NT36672C) //TODO: Make this value global when common NT36XXX_SPI driver included
 extern bool tp_charger_status;
 #endif
+#endif
+
 static DEFINE_MUTEX(consumer_mutex);
 
 #if defined(TARGET_PRODUCT_LANCELOT) || defined(TARGET_PRODUCT_SHIVA)
@@ -1018,7 +1021,6 @@ int charger_manager_set_input_suspend(int suspend)
 	return 0;
 }
 
-#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 int charger_manager_set_hiz_enable(int hiz_enable)
 {
 	pr_info("%s : %d.\n", __func__, hiz_enable);
@@ -1037,7 +1039,6 @@ int charger_manager_set_hiz_enable(int hiz_enable)
 	// 	power_supply_changed(pinfo->usb_psy);
 	return 0;
 }
-#endif
 
 int charger_manager_is_input_suspend(void)
 {
@@ -1072,7 +1073,7 @@ void charger_manager_set_prop_system_temp_level(int temp_level)
 	pcba_to_thermal = get_huaqin_pcba_config();
 #if defined(TARGET_PRODUCT_LANCELOT) || defined(TARGET_PRODUCT_SHIVA)
 	if (pcba_to_thermal == PCBA_J19_MP_CN)
-		is_cn = true;
+			is_cn = true;
 #elif defined(TARGET_PRODUCT_SELENE)
 	if (pcba_to_thermal == PCBA_K19B_MP_CN || pcba_to_thermal == PCBA_K19S_MP_CN)
 		is_cn = true;
@@ -1129,20 +1130,8 @@ void charger_manager_set_prop_system_temp_level(int temp_level)
 
 	// charger_manager_set_charging_current_thermal_limit(pinfo,
 	// 		MAIN_CHARGER, thermal_icl_ua);
-#ifndef CONFIG_TARGET_PRODUCT_SELENECOMMON
 	_charger_manager_set_input_current_limit(pinfo,
 			MAIN_CHARGER, thermal_icl_ua);
-#else
-	if (pinfo->usb_psy->desc->type == POWER_SUPPLY_TYPE_USB_HVDCP_3){
-		/* charger_manager_set_charging_current_thermal_limit(pinfo,
-	 			MAIN_CHARGER, thermal_icl_ua);*/
-		_charger_manager_set_input_current_limit(pinfo,
-				MAIN_CHARGER, thermal_icl_ua);
-	} else {
-		_charger_manager_set_input_current_limit(pinfo,
-				MAIN_CHARGER, thermal_icl_ua);
-	}
-#endif
 }
 
 int charger_manager_check_ra_detected(void)
@@ -1405,7 +1394,7 @@ int charger_get_vbus(void)
 }
 
 #ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
-int hq_config()
+int hq_config(void)
 {
 	int config;
 
@@ -2457,14 +2446,14 @@ static int charger_routine_thread(void *arg)
 
 		if (is_disable_charger() == false) {
 			if (is_charger_on == true) {
-#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
+#ifdef CONFIG_CONFIG_TOUCHSCREEN_NT36672C
 				tp_charger_status = true;
 #endif
 				if (info->do_algorithm)
 					info->do_algorithm(info);
 				wakeup_sc_algo_cmd(&pinfo->sc.data, SC_EVENT_CHARGING, 0);
 			} else
-#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
+#ifdef CONFIG_CONFIG_TOUCHSCREEN_NT36672C
 				tp_charger_status = false;
 #endif
 				wakeup_sc_algo_cmd(&pinfo->sc.data, SC_EVENT_STOP_CHARGING, 0);
