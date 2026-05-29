@@ -201,12 +201,12 @@ static int mt6768_mt6358_spk_amp_event(struct snd_soc_dapm_widget *w,
 	switch (event) {
 	case SND_SOC_DAPM_POST_PMU:
 		/* spk amp on control */
-#ifdef CONFIG_SND_SOC_AW87519
-			aw87519_audio_kspk();
-#else
 		if (strcmp((const char *)get_audio_pa_vendor(), awinic) == 0) {
 #ifdef CONFIG_SND_SOC_AW87559
 			aw87xxx_audio_scene_load(AW87XXX_MUSIC_MODE, AW87XXX_LEFT_CHANNEL);
+#endif
+#ifdef CONFIG_SND_SOC_AW87519
+			aw87519_audio_kspk();
 #endif
 		} else if (strcmp((const char *)get_audio_pa_vendor(), foursemi) == 0) {
 #ifdef CONFIG_SND_SOC_FS16XX
@@ -215,16 +215,15 @@ static int mt6768_mt6358_spk_amp_event(struct snd_soc_dapm_widget *w,
 		} else {
 			pr_err("Please check out start PA");
 		}
-#endif
 		break;
 	case SND_SOC_DAPM_PRE_PMD:
 		/* spk amp off control */
-#ifdef CONFIG_SND_SOC_AW87519
-			aw87519_audio_off();
-#else
 		if (strcmp((const char *)get_audio_pa_vendor(), awinic) == 0) {
 #ifdef CONFIG_SND_SOC_AW87559
 			aw87xxx_audio_scene_load(AW87XXX_OFF_MODE, AW87XXX_LEFT_CHANNEL);
+#endif
+#ifdef CONFIG_SND_SOC_AW87519
+			aw87519_audio_off();
 #endif
 		} else if (strcmp((const char *)get_audio_pa_vendor(), foursemi) == 0) {
 #ifdef CONFIG_SND_SOC_FS16XX
@@ -233,7 +232,6 @@ static int mt6768_mt6358_spk_amp_event(struct snd_soc_dapm_widget *w,
 		} else {
 			pr_err("Please check out start PA");
 		}
-#endif
 		break;
 	default:
 		break;
