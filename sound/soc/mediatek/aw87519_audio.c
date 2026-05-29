@@ -38,7 +38,6 @@
 #include <linux/workqueue.h>
 #include <linux/hrtimer.h>
 #include <linux/aw87519_audio.h>
-#include <linux/hqsysfs.h>
 
 /*******************************************************************************
 * aw87519 marco
@@ -679,7 +678,6 @@ static int aw87519_i2c_probe(struct i2c_client *client,
 {
 	struct device_node *np = client->dev.of_node;
 	int ret = -1;
-	char *awinic = "awinic";
 
 	pr_info("%s Enter\n", __func__);
 
@@ -747,8 +745,6 @@ static int aw87519_i2c_probe(struct i2c_client *client,
 	aw87519->drcv_cfg_update_flag = 0;
 	aw87519->hvload_cfg_update_flag = 0;
 	aw87519_cfg_init(aw87519);
-	//HACK: hardware info init
-	hq_regiser_hw_info(HWID_AUDIO, awinic);
 
 	/* aw87519 hardware off */
 	aw87519_hw_off(aw87519);
