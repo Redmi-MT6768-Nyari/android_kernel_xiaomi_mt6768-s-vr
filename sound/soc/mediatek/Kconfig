@@ -432,6 +432,7 @@ config MTK_ULTRASND_PROXIMITY
 config SND_SOC_AW87519
 	tristate "SoC Audio for awinic AW87519 Smart K PA"
 	depends on I2C
+	select SND_SOC_COMPRESS
 	help
 	  This option enables support for AW87519 Smart K PA.
 
