@@ -2428,8 +2428,10 @@ static int mtk_hp_dual_spk_disable(struct mt6358_priv *priv)
 	regmap_update_bits(priv->regmap, MT6358_AUDDEC_ANA_CON2,
 			0x1 << 14, 0x0);
 
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
     /* Switch HS MUX to audio DAC */
     regmap_write(priv->regmap, MT6358_AUDDEC_ANA_CON6, 0x0090);
+#endif
 
 	/* Set HP CMFB gate rstb */
 	regmap_update_bits(priv->regmap, MT6358_AUDDEC_ANA_CON4,
@@ -6899,8 +6901,10 @@ static int mt6358_rcv_mic_set(struct snd_kcontrol *kcontrol,
 	regmap_write(priv->regmap, MT6358_AUDDEC_ANA_CON0, 0x0009);
 	/* Enable low-noise mode of DAC */
 	regmap_write(priv->regmap, MT6358_AUDDEC_ANA_CON9, 0x0001);
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 	/* Switch HS MUX to audio DAC */
 	regmap_write(priv->regmap, MT6358_AUDDEC_ANA_CON6, 0x009b);
+#endif
 
 	/* phone mic */
 
