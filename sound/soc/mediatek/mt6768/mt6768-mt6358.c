@@ -27,9 +27,15 @@
  * mt6768_mt6358_spk_amp_event()
  */
 #define EXT_SPK_AMP_W_NAME "Ext_Speaker_Amp"
-#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
-#define EXT_RCV_AMP_W_NAME "Ext_Reciver_Amp"    // ALPS05007528
 
+
+// ALPS05007528 begin
+#if defined(CONFIG_SND_SOC_DSPK)
+#define EXT_RCV_AMP_W_NAME "Ext_Reciver_Amp"
+#endif
+// ALPS05007528 end
+
+#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 static const char *awinic = "awinic";
 static const char *foursemi = "foursemi";
 extern char *get_audio_pa_vendor(void);
@@ -122,7 +128,8 @@ static int aw87389_mode_set(struct snd_kcontrol *kcontrol,
 }
 #endif
 
-#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
+// ALPS05007528 begin
+#if defined(CONFIG_SND_SOC_DSPK)
 static int rcv_amp_mode;
 static const char *rcv_amp_type_str[] = {"SPEAKER_MODE", "RECIEVER_MODE"};
 static const struct soc_enum rcv_amp_type_enum =
@@ -149,6 +156,7 @@ static int mt6768_rcv_amp_mode_set(struct snd_kcontrol *kcontrol,
 	return 0;
 }
 #endif
+// ALPS05007528 end
 
 static int mt6768_spk_type_get(struct snd_kcontrol *kcontrol,
 			       struct snd_ctl_elem_value *ucontrol)
@@ -201,8 +209,6 @@ static int mt6768_mt6358_spk_amp_event(struct snd_soc_dapm_widget *w,
 		/* spk amp on control */
 #if defined(CONFIG_SND_SOC_AW87519)
 		aw87519_audio_kspk();
-#elif defined(CONFIG_SND_SOC_CS35L41)
-		// not needed
 #else
 		if (strcmp((const char *)get_audio_pa_vendor(), awinic) == 0) {
 #if defined(CONFIG_SND_SOC_AW87559)
@@ -223,8 +229,6 @@ static int mt6768_mt6358_spk_amp_event(struct snd_soc_dapm_widget *w,
 		/* spk amp off control */
 #if defined(CONFIG_SND_SOC_AW87519)
 		aw87519_audio_off();
-#elif defined(CONFIG_SND_SOC_CS35L41)
-		// not needed
 #else
 		if (strcmp((const char *)get_audio_pa_vendor(), awinic) == 0) {
 			#if defined(CONFIG_SND_SOC_AW87559)
@@ -248,7 +252,8 @@ static int mt6768_mt6358_spk_amp_event(struct snd_soc_dapm_widget *w,
 	return 0;
 };
 
-#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
+// ALPS05007528 begin
+#if defined(CONFIG_SND_SOC_DSPK)
 static int mt6768_mt6358_rcv_amp_event(struct snd_soc_dapm_widget *w,
 				       struct snd_kcontrol *kcontrol,
 				       int event)
@@ -308,35 +313,44 @@ static int mt6768_mt6358_rcv_amp_event(struct snd_soc_dapm_widget *w,
 	return 0;
 };
 #endif
+// ALPS05007528 end
 
 static const struct snd_soc_dapm_widget mt6768_mt6358_widgets[] = {
 	SND_SOC_DAPM_SPK(EXT_SPK_AMP_W_NAME, mt6768_mt6358_spk_amp_event),
-#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
-	SND_SOC_DAPM_SPK(EXT_RCV_AMP_W_NAME, mt6768_mt6358_rcv_amp_event), // ALPS05007528
+// ALPS05007528 begin
+#if defined(CONFIG_SND_SOC_DSPK)
+	SND_SOC_DAPM_SPK(EXT_RCV_AMP_W_NAME, mt6768_mt6358_rcv_amp_event),
 #endif
+// ALPS05007528 end
 };
 
 static const struct snd_soc_dapm_route mt6768_mt6358_routes[] = {
 	{EXT_SPK_AMP_W_NAME, NULL, "LINEOUT L"},
-#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
-	{EXT_RCV_AMP_W_NAME, NULL, "Receiver"}, // ALPS05007528
+// ALPS05007528 begin
+#if defined(CONFIG_SND_SOC_DSPK)
+	{EXT_RCV_AMP_W_NAME, NULL, "Receiver"},
 #endif
+// ALPS05007528 end
 	{EXT_SPK_AMP_W_NAME, NULL, "LINEOUT L HSSPK"},
 	{EXT_SPK_AMP_W_NAME, NULL, "Headphone L Ext Spk Amp"},
-#ifndef CONFIG_TARGET_PRODUCT_SELENECOMMON
-	{EXT_SPK_AMP_W_NAME, NULL, "Headphone R Ext Spk Amp"},
+// ALPS05007528 begin
+#if defined(CONFIG_SND_SOC_DSPK)
+	{EXT_RCV_AMP_W_NAME, NULL, "Headphone R Ext Spk Amp"},
 #else
-	{EXT_RCV_AMP_W_NAME, NULL, "Headphone R Ext Spk Amp"}, // ALPS05007528
+	{EXT_SPK_AMP_W_NAME, NULL, "Headphone R Ext Spk Amp"},
 #endif
+// ALPS05007528 end
 };
 
 static const struct snd_kcontrol_new mt6768_mt6358_controls[] = {
 	SOC_DAPM_PIN_SWITCH(EXT_SPK_AMP_W_NAME),
-#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
-	SOC_DAPM_PIN_SWITCH(EXT_RCV_AMP_W_NAME), // ALPS05007528
+// ALPS05007528 begin
+#if defined(CONFIG_SND_SOC_DSPK)
+	SOC_DAPM_PIN_SWITCH(EXT_RCV_AMP_W_NAME),
 	SOC_ENUM_EXT("RCV_AMP_MODE", rcv_amp_type_enum,
-		     mt6768_rcv_amp_mode_get, mt6768_rcv_amp_mode_set), // ALPS05007528
+		     mt6768_rcv_amp_mode_get, mt6768_rcv_amp_mode_set),
 #endif
+// ALPS05007528 end
 	SOC_ENUM_EXT("MTK_SPK_TYPE_GET", mt6768_spk_type_enum[0],
 		     mt6768_spk_type_get, NULL),
 	SOC_ENUM_EXT("MTK_SPK_I2S_OUT_TYPE_GET", mt6768_spk_type_enum[1],
@@ -344,8 +358,10 @@ static const struct snd_kcontrol_new mt6768_mt6358_controls[] = {
 	SOC_ENUM_EXT("MTK_SPK_I2S_IN_TYPE_GET", mt6768_spk_type_enum[1],
 		     mt6768_spk_i2s_in_type_get, NULL),
 #if defined(CONFIG_SND_SOC_AW87559)
+#if defined(CONFIG_SND_SOC_DSPK)
 	SOC_ENUM_EXT("aw87xxx_rcv_switch",aw87xxx_mode ,
 			aw87389_mode_get, aw87389_mode_set),
+#endif
 	SOC_ENUM_EXT("aw87xxx_spk_switch",aw87xxx_mode ,
 			aw87559_mode_get, aw87559_mode_set),
 #endif
@@ -534,9 +550,11 @@ static int mt6768_mt6358_init(struct snd_soc_pcm_runtime *rtd)
 
 	/* disable ext amp connection */
 	snd_soc_dapm_disable_pin(dapm, EXT_SPK_AMP_W_NAME);
-#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
-	snd_soc_dapm_disable_pin(dapm, EXT_RCV_AMP_W_NAME); // ALPS05007528
+// ALPS05007528 begin
+#if defined(CONFIG_SND_SOC_DSPK)
+    snd_soc_dapm_disable_pin(dapm, EXT_RCV_AMP_W_NAME);
 #endif
+// ALPS05007528 end
 
 	return 0;
 }
