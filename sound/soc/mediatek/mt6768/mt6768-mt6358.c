@@ -35,11 +35,9 @@
 #endif
 // ALPS05007528 end
 
-#ifdef CONFIG_TARGET_PRODUCT_SELENECOMMON
 static const char *awinic = "awinic";
 static const char *foursemi = "foursemi";
 extern char *get_audio_pa_vendor(void);
-#endif
 
 static const char *const mt6768_spk_type_str[] = {MTK_SPK_NOT_SMARTPA_STR,
 						  MTK_SPK_RICHTEK_RT5509_STR,
@@ -207,13 +205,13 @@ static int mt6768_mt6358_spk_amp_event(struct snd_soc_dapm_widget *w,
 	switch (event) {
 	case SND_SOC_DAPM_POST_PMU:
 		/* spk amp on control */
-#if defined(CONFIG_SND_SOC_AW87519)
-		aw87519_audio_kspk();
-#else
 		if (strcmp((const char *)get_audio_pa_vendor(), awinic) == 0) {
 #if defined(CONFIG_SND_SOC_AW87559)
 			pr_info("%s(), aw87559_audio_kspk()\n", __func__);
 			aw87xxx_audio_scene_load(AW87XXX_MUSIC_MODE, AW87XXX_LEFT_CHANNEL);
+#endif
+#if defined(CONFIG_SND_SOC_AW87519)
+		aw87519_audio_kspk();
 #endif
 		} else if (strcmp((const char *)get_audio_pa_vendor(), foursemi) == 0) {
 #ifdef CONFIG_SND_SOC_FS16XX
@@ -223,18 +221,17 @@ static int mt6768_mt6358_spk_amp_event(struct snd_soc_dapm_widget *w,
 		} else {
 			pr_err("Please check out start PA");
 		}
-#endif
 		break;
 	case SND_SOC_DAPM_PRE_PMD:
 		/* spk amp off control */
-#if defined(CONFIG_SND_SOC_AW87519)
-		aw87519_audio_off();
-#else
 		if (strcmp((const char *)get_audio_pa_vendor(), awinic) == 0) {
-			#if defined(CONFIG_SND_SOC_AW87559)
+#if defined(CONFIG_SND_SOC_AW87559)
 			pr_info("%s(), aw87559_audio_off()\n", __func__);
 			aw87xxx_audio_scene_load(AW87XXX_OFF_MODE, AW87XXX_LEFT_CHANNEL);
 			#endif
+#if defined(CONFIG_SND_SOC_AW87519)
+		aw87519_audio_off();
+#endif
 		} else if (strcmp((const char *)get_audio_pa_vendor(), foursemi) == 0) {
 #ifdef CONFIG_SND_SOC_FS16XX
 			pr_info("%s(), fsm_audio_off\n", __func__);
@@ -243,7 +240,6 @@ static int mt6768_mt6358_spk_amp_event(struct snd_soc_dapm_widget *w,
 		} else {
 			pr_err("Please check out off PA");
 		}
-#endif
 		break;
 	default:
 		break;

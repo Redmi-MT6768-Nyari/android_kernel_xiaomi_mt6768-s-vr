@@ -406,7 +406,7 @@ err:
 
 }
 
-static char *audio_pa;
+static char *audio_pa = "unknown";
 
 int hq_regiser_hw_info(enum hardware_id id, char *device_name)
 {
@@ -568,6 +568,9 @@ static int __init hq_harware_init(void)
 
 char *get_audio_pa_vendor(void)
 {
+	if (!audio_pa)
+		return "unknown"; //avoid panic on missing vendor
+
 	return audio_pa;
 }
 EXPORT_SYMBOL(get_audio_pa_vendor);
