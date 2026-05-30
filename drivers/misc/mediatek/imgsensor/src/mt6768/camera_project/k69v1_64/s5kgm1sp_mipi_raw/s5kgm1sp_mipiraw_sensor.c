@@ -189,51 +189,51 @@ static struct SENSOR_VC_INFO_STRUCT SENSOR_VC_INFO[3] = {
 
 	{
 		0x02, 0x0A, 0x00, 0x08, 0x40, 0x00,
-		0x00, 0x2B, 0x07D0, 0x05DC, 0x01, 0x00, 0x0000, 0x0000,
+		0x00, 0x2B, 0x0F00, 0x0870, 0x01, 0x00, 0x0000, 0x0000,
 		0x01, 0x30, 0x026C, 0x02E0, 0x03, 0x00, 0x0000, 0x0000
 	},
 
 	{
 		0x02, 0x0A, 0x00, 0x08, 0x40, 0x00,
-		0x00, 0x2B, 0x07D0, 0x05DC, 0x01, 0x00, 0x0000, 0x0000,
+		0x00, 0x2B, 0x0F00, 0x0870, 0x01, 0x00, 0x0000, 0x0000,
 		0x01, 0x30, 0x026C, 0x02E0, 0x03, 0x00, 0x0000, 0x0000
 	},
 
 	{
 		0x02, 0x0A, 0x00, 0x08, 0x40, 0x00,
-		0x00, 0x2B, 0x0FA0, 0x0BB8, 0x01, 0x00, 0x0000, 0x0000,
+		0x00, 0x2B, 0x0F00, 0x0870, 0x01, 0x00, 0x0000, 0x0000,
 		0x01, 0x30, 0x026C, 0x02E0, 0x03, 0x00, 0x0000, 0x0000
 	}
 };
 
 static struct SENSOR_WINSIZE_INFO_STRUCT imgsensor_winsize_info[7] = {
 	{
-		4000, 3000, 0, 0, 4000, 3000, 4000, 3000, 0, 0, 4000, 3000,
-		0, 0, 4000, 3000
+		3840, 2160, 0, 0, 3840, 2160, 3840, 2160, 0, 0, 3840, 2160,
+		0, 0, 3840, 2160
 	},
 	{
-		4000, 3000, 0, 0, 4000, 3000, 4000, 3000, 0, 0, 4000, 3000,
-		0, 0, 4000, 3000
+		3840, 2160, 0, 0, 3840, 2160, 3840, 2160, 0, 0, 3840, 2160,
+		0, 0, 3840, 2160
 	},
 	{
-		4000, 3000, 0, 0, 4000, 3000, 4000, 3000, 0, 0, 4000, 3000,
-		0, 0, 4000, 3000
+		3840, 2160, 0, 0, 3840, 2160, 3840, 2160, 0, 0, 3840, 2160,
+		0, 0, 3840, 2160
 	},
 	{
-		4000, 3000, 80, 420, 3840, 2160, 1920, 1080, 0, 0, 1920, 1080,
-		0, 0, 1920, 1080
+		3840, 2160, 0, 0, 3840, 2160, 3840, 2160, 0, 0, 3840, 2160,
+		0, 0, 3840, 2160
 	},
 	{
-		4000, 3000, 80, 420, 3840, 2160, 1280, 720, 0, 0, 1280, 720,
-		0, 0, 1280, 720
+		3840, 2160, 0, 0, 3840, 2160, 3840, 2160, 0, 0, 3840, 2160,
+		0, 0, 3840, 2160
 	},
 	{
-		4000, 3000, 0, 0, 4000, 3000, 2000, 1500, 0, 0, 2000, 1500,
-		0, 0, 2000, 1500
+		3840, 2160, 0, 0, 3840, 2160, 3840, 2160, 0, 0, 3840, 2160,
+		0, 0, 3840, 2160
 	},
 	{
-		4000, 3000, 80, 420, 3840, 2160, 1280, 720, 0, 0, 1280, 720,
-		0, 0, 1280, 720
+		3840, 2160, 0, 0, 3840, 2160, 3840, 2160, 0, 0, 3840, 2160,
+		0, 0, 3840, 2160
 	},
 };
 
@@ -849,8 +849,8 @@ static void night_mode(kal_bool enable)
 #if MULTI_WRITE
 kal_uint16 addr_data_pair_init_s5kgm1sp[] = {
 	0x6028, 0x4000,
-	0x0000, 0x0009,
-	0x0000, 0x08D1,
+	0x0000, 0x0002,
+	0x0000, 0xF8D1,
 	0x6010, 0x0001,
 	0x6214, 0x7971,
 	0x6218, 0x7150,
@@ -1489,7 +1489,7 @@ kal_uint16 addr_data_pair_init_s5kgm1sp[] = {
 	0x6F12, 0x0000,
 	0x6F12, 0x0000,
 	0x6F12, 0x0000,
-	0x6F12, 0x08D1,
+	0x6F12, 0xF8D1,
 	0x6F12, 0x008B,
 	0x6F12, 0x0000,
 	0x6F12, 0x0067,
@@ -1501,8 +1501,8 @@ static void sensor_init(void)
 {
 	LOG_INF("E\n");
 	write_cmos_sensor(0x6028, 0x4000);
-	write_cmos_sensor(0x0000, 0x0009);
-	write_cmos_sensor(0x0000, 0x08D1);
+	write_cmos_sensor(0x0000, 0x0002);
+	write_cmos_sensor(0x0000, 0xF8D1);
 	write_cmos_sensor(0x6010, 0x0001);
 	mdelay(3);
 #if MULTI_WRITE
@@ -2860,12 +2860,12 @@ static void capture_setting(kal_uint16 currefps)
 	write_cmos_sensor(0x6028, 0x4000);
 	write_cmos_sensor(0x6214, 0x7971);
 	write_cmos_sensor(0x6218, 0x7150);
-	write_cmos_sensor(0x0344, 0x0008);
-	write_cmos_sensor(0x0346, 0x0008);
-	write_cmos_sensor(0x0348, 0x0FA7);
-	write_cmos_sensor(0x034A, 0x0BBF);
-	write_cmos_sensor(0x034C, 0x0FA0);
-	write_cmos_sensor(0x034E, 0x0BB8);
+	write_cmos_sensor(0x0344, 0x0058);
+	write_cmos_sensor(0x0346, 0x01AC);
+	write_cmos_sensor(0x0348, 0x0F57);
+	write_cmos_sensor(0x034A, 0x0A1B);
+	write_cmos_sensor(0x034C, 0x0F00);
+	write_cmos_sensor(0x034E, 0x0870);
 	write_cmos_sensor(0x0350, 0x0000);
 	write_cmos_sensor(0x0352, 0x0000);
 	write_cmos_sensor(0x0340, 0x0C7A);
@@ -3785,15 +3785,15 @@ static void custom1_setting(void)
 	write_cmos_sensor(0x602A, 0x1498);
 	write_cmos_sensor(0x6F12, 0xF10D);
 	write_cmos_sensor(0x602A, 0x1488);
-	write_cmos_sensor(0x6F12, 0x0904);
+	write_cmos_sensor(0x6F12, 0x0F0F);
 	write_cmos_sensor(0x602A, 0x148A);
-	write_cmos_sensor(0x6F12, 0x170B);
+	write_cmos_sensor(0x6F12, 0x170F);
 	write_cmos_sensor(0x602A, 0x150E);
 	write_cmos_sensor(0x6F12, 0x00C2);
 	write_cmos_sensor(0x602A, 0x1510);
 	write_cmos_sensor(0x6F12, 0xC0AF);
 	write_cmos_sensor(0x602A, 0x1512);
-	write_cmos_sensor(0x6F12, 0x0080);
+	write_cmos_sensor(0x6F12, 0x00A0);
 	write_cmos_sensor(0x602A, 0x1486);
 	write_cmos_sensor(0x6F12, 0x1430);
 	write_cmos_sensor(0x602A, 0x1490);
@@ -3818,10 +3818,10 @@ static void custom1_setting(void)
 	write_cmos_sensor(0x6F12, 0x0016);
 	write_cmos_sensor(0x6028, 0x4000);
 	write_cmos_sensor(0xF444, 0x05BF);
-	write_cmos_sensor(0xF44A, 0x0008);
-	write_cmos_sensor(0xF44E, 0x0012);
-	write_cmos_sensor(0xF46E, 0x90C0);
-	write_cmos_sensor(0xF470, 0x2809);
+	write_cmos_sensor(0xF44A, 0x0016);
+	write_cmos_sensor(0xF44E, 0x0014);
+	write_cmos_sensor(0xF46E, 0xC040);
+	write_cmos_sensor(0xF470, 0x0008);
 	write_cmos_sensor(0x6028, 0x2000);
 	write_cmos_sensor(0x602A, 0x1CAA);
 	write_cmos_sensor(0x6F12, 0x0000);
