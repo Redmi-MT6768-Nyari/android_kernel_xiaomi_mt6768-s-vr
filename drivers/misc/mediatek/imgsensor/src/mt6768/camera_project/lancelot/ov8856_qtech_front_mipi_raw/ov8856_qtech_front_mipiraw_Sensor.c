@@ -164,7 +164,7 @@ static imgsensor_struct imgsensor = {
 	.dummy_line = 0,					//current dummyline
 	.current_fps = 30,	/* full size current fps : 24fps for PIP, 30fps for Normal or ZSD */
 	.autoflicker_en = KAL_FALSE,  //auto flicker enable: KAL_FALSE for disable auto flicker, KAL_TRUE for enable auto flicker
-	.test_pattern = KAL_FALSE,		//test pattern mode or not. KAL_FALSE for in test pattern mode, KAL_TRUE for normal output
+	.test_pattern = KAL_TRUE,		//test pattern mode or not. KAL_FALSE for in test pattern mode, KAL_TRUE for normal output
 	.current_scenario_id = MSDK_SCENARIO_ID_CAMERA_PREVIEW,//current scenario id
 	.ihdr_en = 0, //sensor need support LE, SE with HDR feature
 	.i2c_write_id = 0x20,//record current sensor's i2c write id
@@ -913,7 +913,7 @@ static void capture_setting(kal_uint16 currefps)
 }
 static void vga_setting_120fps(void)
 {
-		write_cmos_sensor(0x0100, 0x00);
+	write_cmos_sensor(0x0100, 0x00);
 
 		write_cmos_sensor(0x3501, 0x25);
 		write_cmos_sensor(0x3502, 0xc0);
@@ -974,7 +974,7 @@ static void vga_setting_120fps(void)
 static void normal_video_setting(kal_uint16 currefps)
 {
 	LOG_INF("E! currefps:%d\n", currefps);
-   capture_setting(currefps);
+	capture_setting(currefps);
 }
 #endif
 static void hs_video_setting(void)
@@ -1350,7 +1350,7 @@ static kal_uint32 open(void)
 
 	imgsensor.autoflicker_en = KAL_FALSE;
 	imgsensor.sensor_mode = IMGSENSOR_MODE_INIT;
-	imgsensor.shutter = 0x2D00;
+	imgsensor.shutter = 0x9B2;
 	imgsensor.gain = 0x100;
 	imgsensor.pclk = imgsensor_info.pre.pclk;
 	imgsensor.frame_length = imgsensor_info.pre.framelength;
@@ -1359,7 +1359,7 @@ static kal_uint32 open(void)
 	imgsensor.dummy_pixel = 0;
 	imgsensor.dummy_line = 0;
 	imgsensor.ihdr_en = 0;
-	imgsensor.test_pattern = KAL_FALSE;
+	imgsensor.test_pattern = KAL_TRUE;
 	imgsensor.current_fps = imgsensor_info.pre.max_framerate;
 	spin_unlock(&imgsensor_drv_lock);
 
