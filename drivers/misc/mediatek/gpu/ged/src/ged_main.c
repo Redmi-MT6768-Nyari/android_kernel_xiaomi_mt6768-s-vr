@@ -296,6 +296,10 @@ ged_ioctl(struct file *pFile, unsigned int ioctlCmd, unsigned long arg)
 		(struct GED_BRIDGE_PACKAGE *)arg;
 	struct GED_BRIDGE_PACKAGE sBridgePackageKM;
 
+	if (ioctlCmd == 0xC0286704 || ioctlCmd == 3223873284) {
+                return 0;
+        }
+
 	psBridgePackageKM = &sBridgePackageKM;
 	if (ged_copy_from_user(psBridgePackageKM, psBridgePackageUM,
 		sizeof(struct GED_BRIDGE_PACKAGE)) != 0) {
